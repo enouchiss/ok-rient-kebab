@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة OK Orient Kebab | بوابة المالك</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            flame: '#d92b2b',
+            crispy: '#f97316',
+            cream: '#fff8f3',
+            charcoal: '#1a1615',
+            muted: '#6b5e58'
+          },
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #fff8f3; color: #1a1615; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-charcoal text-white px-4 py-3 rounded-2xl text-sm font-bold shadow-xl"></div>
+
+  <!-- Gate Screen -->
+  <div id="gate" class="max-w-md mx-auto mt-16 bg-white border border-orange-100 rounded-3xl p-7 shadow-lg space-y-4">
+    <div class="text-center">
+      <div class="text-xs font-extrabold text-flame bg-red-50 inline-block px-3 py-1 rounded-full mb-2">بوابة الإدارة الخاصة</div>
+      <h1 class="text-2xl font-black">OK Orient Kebab</h1>
+      <p class="text-xs text-muted mt-1">أدخل رمز مرور المالك لفتح لوحة التحكم</p>
+    </div>
+    <input id="pin-input" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()" class="w-full bg-cream border border-orange-100 focus:border-flame rounded-2xl px-4 py-3 text-center text-xl font-black tracking-widest outline-none" />
+    <p id="pin-err" class="text-xs text-flame font-bold text-center hidden">رمز المرور غير صحيح.</p>
+    <button onclick="unlock()" class="w-full bg-flame hover:opacity-95 text-white py-3.5 rounded-2xl font-black text-sm">دخول اللوحة</button>
+    <a href="./index.html" class="block text-center text-xs font-bold text-muted hover:text-flame">العودة إلى واجهة الزبائن</a>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboard" class="hidden max-w-6xl mx-auto space-y-6">
+    <div class="bg-charcoal text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black">لوحة إدارة OK Orient Kebab</h1>
+        <p class="text-xs text-white/75 mt-1">ملاحظة: التخزين هنا محلي في هذا المتصفح/الجهاز؛ استخدم تصدير/استيراد JSON للنسخ الاحتياطي.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportJSON()" class="bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-xs font-bold">تصدير JSON</button>
+        <label class="bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+          استيراد JSON
+          <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <button onclick="resetDefaults()" class="bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-xs font-bold">استعادة الافتراضي</button>
+        <a href="./index.html" class="bg-flame px-4 py-2 rounded-xl text-xs font-bold">واجهة الزبائن</a>
+      </div>
+    </div>
+
+    <!-- Orders Tracking Control -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">متابعة وتحديث حالة الطلبات (للإدارة فقط)</h2>
+      <div id="orders-list" class="space-y-3"></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">إعدادات التواصل والرمز</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">واتساب (213...)</label>
+          <input id="cfg-wa" type="text" dir="ltr" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">هاتف الاتصال الاحتياطي</label>
+          <input id="cfg-tel" type="text" dir="ltr" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">رمز الإدارة الجديد</label>
+          <input id="cfg-pin" type="password" autocomplete="new-password" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+        </div>
+      </div>
+      <button onclick="saveSettings()" class="bg-flame text-white px-6 py-2.5 rounded-xl text-sm font-black">حفظ الإعدادات</button>
+    </div>
+
+    <!-- Delivery Zones -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">مناطق وأسعار التوصيل (دج)</h2>
+      <div id="zones-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-orange-100">
+        <input id="zone-name" type="text" placeholder="الولاية / المنطقة" class="sm:col-span-2 bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none" />
+        <div class="flex gap-2">
+          <input id="zone-fee" type="number" min="0" placeholder="السعر" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none" />
+          <button onclick="addZone()" class="bg-charcoal text-white px-4 rounded-xl text-sm font-black">+ إضافة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meals -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">إضافة وجبة</h2>
+      <form onsubmit="addMeal(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="m-name" type="text" required placeholder="اسم الوجبة" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <select id="m-cat" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+          <option value="sandwiches">الساندويتشات</option>
+          <option value="plates">الأطباق</option>
+          <option value="boxes">البوكسات</option>
+          <option value="drinks">المشروبات</option>
+        </select>
+        <input id="m-price" type="number" min="0" required placeholder="السعر (دج)" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <input id="m-img" type="text" placeholder="رابط الصورة (اختياري)" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <input id="m-desc" type="text" placeholder="وصف مختصر" class="sm:col-span-3 bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <button type="submit" class="bg-flame text-white rounded-xl py-2.5 text-sm font-black">حفظ الوجبة</button>
+      </form>
+      <div id="meals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const PIN_KEY = 'orient_admin_pin';
+    const KEYS = {
+      menu: 'ok_orient_menu_v2',
+      zones: 'ok_orient_zones_v2',
+      settings: 'ok_orient_settings_v2',
+      orders: 'ok_orient_orders_v1',
+      lastOrder: 'ok_orient_last_order_v1'
+    };
+    const DEFAULT_PIN = '2009';
+
+    const STEP_LABELS = {
+      1: 'تم الإرسال',
+      2: 'قيد التحضير',
+      3: 'في الطريق',
+      4: 'تم التوصيل'
+    };
+
+    const DEFAULT_MENU = [
+      { id: 's1', cat: 'sandwiches', name: 'ساندويتش شاورما دجاج', price: 350, featured: true, available: true, desc: 'شاورما دجاج متبلة، بطاطا، كولسلو وصلصة ثومية.', img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80' },
+      { id: 's2', cat: 'sandwiches', name: 'ساندويتش كريسبي', price: 400, featured: true, available: true, desc: 'دجاج مقرمش ذهبي، بطاطا، كولسلو وصلصة خاصة.', img: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=800&q=80' },
+      { id: 's3', cat: 'sandwiches', name: 'ساندويتش كباب لحم', price: 450, featured: false, available: true, desc: 'كباب لحم مشوي، بطاطا، سلطة وصلصة بيضاء.', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80' },
+      { id: 's4', cat: 'sandwiches', name: 'ساندويتش شيش طاووق', price: 400, featured: false, available: true, desc: 'قطع طاووق مشوية مع ثومية وبطاطا مقلية.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: 's5', cat: 'sandwiches', name: 'ساندويتش فلافل', price: 250, featured: false, available: true, desc: 'فلافل مقرمشة، خضار طازجة، طحينة وبطاطا.', img: 'https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p1', cat: 'plates', name: 'شاورما عربي دجاج', price: 700, featured: false, available: true, desc: 'رولات شاورما مقطعة مع بطاطا، ثومية ومخللات.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p2', cat: 'plates', name: 'شاورما عربي لحم', price: 900, featured: false, available: true, desc: 'رولات شاورما لحم مقطعة مع بطاطا وصلصات.', img: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p3', cat: 'plates', name: 'أجنحة دجاج مشوية', price: 800, featured: false, available: true, desc: 'أجنحة متبلة ومشوية على الفحم مع بطاطا وصلصة.', img: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p4', cat: 'plates', name: 'صحن كباب دجاج', price: 1200, featured: false, available: true, desc: 'أسياخ كباب دجاج مشوية مع أرز أو بطاطا وسلطة.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p5', cat: 'plates', name: 'صحن كباب لحم', price: 1400, featured: false, available: true, desc: '4 أسياخ كباب لحم مشوية مع بطاطا وسلطة وصلصة.', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b1', cat: 'boxes', name: 'بوكس أجنحة لشخصين', price: 1600, featured: false, available: true, desc: 'أجنحة دجاج، أرز، بطاطا، كولسلو وصلصات متنوعة.', img: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b2', cat: 'boxes', name: 'بوكس كريسبي لشخصين', price: 1800, featured: false, available: true, desc: 'قطع كريسبي مقرمشة، أرز، بطاطا، سلطة وصلصات.', img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b3', cat: 'boxes', name: 'بوكس شاورما لشخصين', price: 1800, featured: false, available: true, desc: 'تشكيلة شاورما عربي مع بطاطا، مخللات وثومية.', img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b4', cat: 'boxes', name: 'بوكس مشاوي لشخصين', price: 1800, featured: true, available: true, desc: 'مشاوي مشكلة (كباب، طاووق، أجنحة) مع أرز وبطاطا.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b5', cat: 'boxes', name: 'بوكس فروج مشوي لـ 4 أشخاص', price: 2500, featured: true, available: true, desc: 'فروج كامل مشوي مع أرز، بطاطا، كولسلو وصلصات.', img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80' },
+      { id: 'd1', cat: 'drinks', name: 'ماء معدني', price: 50, featured: false, available: true, desc: 'قارورة ماء معدني باردة.', img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80' },
+      { id: 'd2', cat: 'drinks', name: 'مشروب غازي (حمود / كوكا / فانتا)', price: 100, featured: false, available: true, desc: 'علبة مشروب غازي باردة.', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    const DEFAULT_ZONES = [
+      { id: 'ouled_fayet', name: 'أولاد فايت', fee: 200 },
+      { id: 'algiers_west', name: 'دالي إبراهيم / الشراقة / بوشاوي', fee: 350 },
+      { id: 'algiers_all', name: 'باقي بلديات الجزائر العاصمة', fee: 500 },
+      { id: 'blida', name: 'البليدة', fee: 800 },
+      { id: 'tipaza', name: 'تيبازة', fee: 900 },
+      { id: 'boumerdes', name: 'بومرداس', fee: 900 }
+    ];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getPin() {
+      try {
+        const v = localStorage.getItem(PIN_KEY);
+        if (v && v.trim()) return v.trim();
+        localStorage.setItem(PIN_KEY, DEFAULT_PIN);
+        return DEFAULT_PIN;
+      } catch (_) { return DEFAULT_PIN; }
+    }
+
+    function load(key, fb) {
+      try {
+        const r = localStorage.getItem(key);
+        if (!r) return JSON.parse(JSON.stringify(fb));
+        const parsed = JSON.parse(r);
+        if (Array.isArray(fb) && Array.isArray(parsed) && parsed.length === 0) {
+          return JSON.parse(JSON.stringify(fb));
+        }
+        return parsed;
+      } catch (_) { return JSON.parse(JSON.stringify(fb)); }
+    }
+
+    let menu = load(KEYS.menu, DEFAULT_MENU);
+    let zones = load(KEYS.zones, DEFAULT_ZONES);
+    let settings = load(KEYS.settings, { whatsapp: '213660850081', phone: '0660850081' });
+    let orders = load(KEYS.orders, []);
+
+    function unlock() {
+      const val = document.getElementById('pin-input').value.trim();
+      if (val && val === getPin()) {
+        document.getElementById('gate').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        render();
+      } else {
+        document.getElementById('pin-err').classList.remove('hidden');
+      }
+    }
+
+    function updateOrderStatus(orderId, step) {
+      orders = load(KEYS.orders, []);
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].step = Number(step);
+        localStorage.setItem(KEYS.orders, JSON.stringify(orders));
+      }
+      const last = load(KEYS.lastOrder, null);
+      if (last && last.id === orderId) {
+        last.step = Number(step);
+        localStorage.setItem(KEYS.lastOrder, JSON.stringify(last));
+      }
+      render();
+      toast('تم تحديث حالة الطلب #' + orderId);
+    }
+
+    function saveSettings() {
+      const p = document.getElementById('cfg-pin').value.trim();
+      if (!p) return toast('أدخل رمزاً صالحاً');
+      settings = {
+        whatsapp: (document.getElementById('cfg-wa').value || '213660850081').replace(/\D/g, ''),
+        phone: (document.getElementById('cfg-tel').value || '0660850081').trim()
+      };
+      localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+      localStorage.setItem(PIN_KEY, p);
+      toast('تم حفظ الإعدادات');
+    }
+
+    function addZone() {
+      const name = document.getElementById('zone-name').value.trim();
+      const fee = Math.max(0, Number(document.getElementById('zone-fee').value || 0));
+      if (!name) return;
+      zones.push({ id: 'z_' + Date.now(), name, fee });
+      localStorage.setItem(KEYS.zones, JSON.stringify(zones));
+      document.getElementById('zone-name').value = '';
+      document.getElementById('zone-fee').value = '';
+      render();
+      toast('تمت إضافة المنطقة');
+    }
+
+    function deleteZone(i) {
+      if (zones.length <= 1) return;
+      zones.splice(i, 1);
+      localStorage.setItem(KEYS.zones, JSON.stringify(zones));
+      render();
+    }
+
+    function addMeal(e) {
+      e.preventDefault();
+      menu.unshift({
+        id: 'm_' + Date.now(),
+        name: document.getElementById('m-name').value.trim(),
+        cat: document.getElementById('m-cat').value,
+        price: Math.max(0, Number(document.getElementById('m-price').value || 0)),
+        img: document.getElementById('m-img').value.trim() || 'https://placehold.co/600x400/fff8f3/d92b2b?text=OK+Orient+Kebab',
+        desc: document.getElementById('m-desc').value.trim(),
+        featured: false,
+        available: true
+      });
+      localStorage.setItem(KEYS.menu, JSON.stringify(menu));
+      e.target.reset();
+      render();
+      toast('تمت إضافة الوجبة');
+    }
+
+    function deleteMeal(id) {
+      menu = menu.filter(m => m.id !== id);
+      localStorage.setItem(KEYS.menu, JSON.stringify(menu));
+      render();
+    }
+
+    function resetDefaults() {
+      menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+      settings = { whatsapp: '213660850081', phone: '0660850081' };
+      localStorage.setItem(KEYS.menu, JSON.stringify(menu));
+      localStorage.setItem(KEYS.zones, JSON.stringify(zones));
+      localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+      render();
+      toast('تمت استعادة الوجبات والمناطق الافتراضية');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ settings, zones, menu, orders }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ok-orient-kebab-backup.json';
+      a.click();
+    }
+
+    function importJSON(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(String(r.result || '{}'));
+          if (Array.isArray(d.menu)) { menu = d.menu; localStorage.setItem(KEYS.menu, JSON.stringify(menu)); }
+          if (Array.isArray(d.zones)) { zones = d.zones; localStorage.setItem(KEYS.zones, JSON.stringify(zones)); }
+          if (Array.isArray(d.orders)) { orders = d.orders; localStorage.setItem(KEYS.orders, JSON.stringify(orders)); }
+          if (d.settings) { settings = d.settings; localStorage.setItem(KEYS.settings, JSON.stringify(settings)); }
+          render();
+          toast('تم الاستيراد');
+        } catch (_) { toast('ملف غير صالح'); }
+      };
+      r.readAsText(f);
+    }
+
+    function render() {
+      orders = load(KEYS.orders, []);
+      document.getElementById('cfg-wa').value = settings.whatsapp || '';
+      document.getElementById('cfg-tel').value = settings.phone || '';
+      document.getElementById('cfg-pin').value = getPin();
+
+      document.getElementById('orders-list').innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-cream border border-orange-100 rounded-2xl p-3.5 text-sm">
+              <div>
+                <div class="font-black text-flame">#${o.id} · ${o.name}</div>
+                <div class="text-xs text-muted">${o.date || ''} · ${o.address} · ${o.total} دج</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold bg-white px-3 py-1 rounded-full border border-orange-200">${STEP_LABELS[Number(o.step || 1)] || 'تم الإرسال'}</span>
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-white border border-orange-200 rounded-xl px-3 py-1.5 text-xs font-bold outline-none">
+                  <option value="1" ${Number(o.step || 1) === 1 ? 'selected' : ''}>تم الإرسال</option>
+                  <option value="2" ${Number(o.step || 1) === 2 ? 'selected' : ''}>قيد التحضير</option>
+                  <option value="3" ${Number(o.step || 1) === 3 ? 'selected' : ''}>في الطريق</option>
+                  <option value="4" ${Number(o.step || 1) === 4 ? 'selected' : ''}>تم التوصيل</option>
+                </select>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-muted">لا توجد طلبات مسجلة في هذا المتصفح بعد.</div>';
+
+      document.getElementById('zones-list').innerHTML = zones.map((z, i) => `
+        <div class="flex items-center justify-between bg-cream border border-orange-100 rounded-2xl p-3 text-sm font-bold">
+          <span>${z.name} — <span class="text-flame">${z.fee} دج</span></span>
+          <button onclick="deleteZone(${i})" class="text-flame text-xs font-black">حذف</button>
+        </div>
+      `).join('');
+
+      document.getElementById('meals-list').innerHTML = menu.map(m => `
+        <div class="flex items-center justify-between bg-cream border border-orange-100 rounded-2xl p-3 text-sm">
+          <div><div class="font-black">${m.name}</div><div class="text-xs text-muted">${m.cat} · ${m.price} دج</div></div>
+          <button onclick="deleteMeal('${m.id}')" class="text-flame text-xs font-black">حذف</button>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

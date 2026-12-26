@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OK Orient Kebab | أولاد فايت - طلب مباشر</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            flame: '#d92b2b',
+            flameDark: '#b01e1e',
+            crispy: '#f97316',
+            crispyDark: '#ea580c',
+            cream: '#fff8f3',
+            charcoal: '#1a1615',
+            muted: '#6b5e58',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 12px 32px -10px rgba(26, 22, 21, 0.14)',
+            card: '0 4px 20px -2px rgba(26, 22, 21, 0.06)',
+            flame: '0 10px 25px -5px rgba(217, 43, 43, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #ffffff;
+      color: #1a1615;
+      overflow-x: hidden;
+    }
+    .font-brand {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    .view-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .view-section.active {
+      display: block;
+      animation: viewFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pulse-dot {
+      animation: pulseDot 1.8s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+  </style>
+</head>
+<body class="bg-white text-charcoal min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 sm:h-20">
+        <button onclick="switchView('home')" class="flex items-center gap-3 group text-right">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-flame to-crispy flex items-center justify-center shadow-flame group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-brand font-black text-lg sm:text-xl tracking-tight text-charcoal leading-none">OK <span class="text-flame">Orient Kebab</span></div>
+            <div class="text-[11px] font-bold text-crispy mt-0.5">أولاد فايت · شارع بوشاوي عمار</div>
+          </div>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-1.5 bg-cream p-1.5 rounded-2xl border border-orange-100">
+          <button data-nav="home" onclick="switchView('home')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">الرئيسية</button>
+          <button data-nav="menu" onclick="switchView('menu')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">المنيو</button>
+          <button data-nav="boxes" onclick="switchView('boxes')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">البوكسات</button>
+          <button data-nav="checkout" onclick="switchView('checkout')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">السلة والدفع</button>
+          <button data-nav="tracking" onclick="switchView('tracking')" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all">تتبع الطلب</button>
+        </nav>
+
+        <button onclick="switchView('checkout')" class="relative flex items-center gap-2 bg-gradient-to-l from-flame to-crispy hover:opacity-95 text-white px-4 py-2.5 rounded-2xl font-bold text-sm shadow-flame transition-all active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span class="hidden sm:inline font-brand" id="header-cart-total">0 دج</span>
+          <span id="header-cart-count" class="bg-white text-flame font-brand font-black text-xs min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="md:hidden flex items-center justify-around border-t border-orange-100 bg-white px-1.5 py-2 gap-1">
+      <button data-nav="home" onclick="switchView('home')" class="nav-btn-mobile flex-1 py-2 rounded-xl text-[11px] font-bold transition-all">الرئيسية</button>
+      <button data-nav="menu" onclick="switchView('menu')" class="nav-btn-mobile flex-1 py-2 rounded-xl text-[11px] font-bold transition-all">المنيو</button>
+      <button data-nav="boxes" onclick="switchView('boxes')" class="nav-btn-mobile flex-1 py-2 rounded-xl text-[11px] font-bold transition-all">البوكسات</button>
+      <button data-nav="checkout" onclick="switchView('checkout')" class="nav-btn-mobile flex-1 py-2 rounded-xl text-[11px] font-bold transition-all">السلة</button>
+      <button data-nav="tracking" onclick="switchView('tracking')" class="nav-btn-mobile flex-1 py-2 rounded-xl text-[11px] font-bold transition-all">تتبع</button>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full">
+    <!-- 1. HOME VIEW -->
+    <section id="view-home" class="view-section active">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#8f1414] via-flame to-crispy text-white shadow-soft">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 lg:p-14 relative z-10">
+            <div class="lg:col-span-7 space-y-5 text-right">
+              <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+                <span class="w-2.5 h-2.5 rounded-full bg-yellow-300 pulse-dot"></span>
+                <span>الدفع عند الاستلام فقط · توصيل سريع في أولاد فايت</span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight">
+                شاورما، مشاوي وبوكسات<br/>
+                <span class="text-yellow-300">OK Orient Kebab</span>
+              </h1>
+              <p class="text-white/90 text-sm sm:text-lg max-w-xl leading-relaxed font-medium">
+                اطلب وجبتك المفضلة الآن مباشرة من شارع بوشاوي عمار بأولاد فايت. خصّص الإضافات والمكونات وأرسل طلبك مرتباً في ثوانٍ عبر واتساب!
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="switchView('menu')" class="bg-white text-flame hover:bg-yellow-300 hover:text-charcoal px-7 py-3.5 rounded-2xl font-black text-base shadow-lg transition-all active:scale-95">
+                  اطلب الآن من المنيو ←
+                </button>
+                <button onclick="switchView('boxes')" class="bg-charcoal/30 hover:bg-charcoal/50 border border-white/30 text-white px-6 py-3.5 rounded-2xl font-bold text-base transition-all">
+                  تصفح البوكسات العائلية
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-5 flex justify-center">
+              <div class="relative w-full max-w-md aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20">
+                <img
+                  src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80"
+                  alt="مشاوي وبوكسات OK Orient Kebab"
+                  onerror="this.src='https://placehold.co/800x600/d92b2b/FFFFFF?text=OK+Orient+Kebab'"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute bottom-3 right-3 bg-charcoal/85 backdrop-blur-sm text-white px-4 py-2 rounded-2xl">
+                  <div class="text-[11px] text-yellow-300 font-bold">الأكثر طلباً في أولاد فايت</div>
+                  <div class="font-black text-sm">بوكس مشاوي لشخصين · 1800 دج</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10">
+          <h2 class="text-2xl font-black text-charcoal mb-5">تصفح الأقسام</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <button onclick="jumpToMenuCat('sandwiches')" class="bg-cream hover:bg-white border border-orange-100 hover:border-flame rounded-2xl p-5 text-center transition-all hover:shadow-soft group">
+              <div class="text-4xl mb-2 group-hover:scale-110 transition-transform">🌯</div>
+              <div class="font-extrabold text-sm">الساندويتشات</div>
+              <div class="text-xs text-muted mt-0.5">ابتداءً من 250 دج</div>
+            </button>
+            <button onclick="jumpToMenuCat('plates')" class="bg-cream hover:bg-white border border-orange-100 hover:border-flame rounded-2xl p-5 text-center transition-all hover:shadow-soft group">
+              <div class="text-4xl mb-2 group-hover:scale-110 transition-transform">🍽️</div>
+              <div class="font-extrabold text-sm">الأطباق</div>
+              <div class="text-xs text-muted mt-0.5">ابتداءً من 700 دج</div>
+            </button>
+            <button onclick="switchView('boxes')" class="bg-cream hover:bg-white border border-orange-100 hover:border-flame rounded-2xl p-5 text-center transition-all hover:shadow-soft group">
+              <div class="text-4xl mb-2 group-hover:scale-110 transition-transform">📦</div>
+              <div class="font-extrabold text-sm">البوكسات</div>
+              <div class="text-xs text-muted mt-0.5">لشخصين و 4 أشخاص</div>
+            </button>
+            <button onclick="jumpToMenuCat('drinks')" class="bg-cream hover:bg-white border border-orange-100 hover:border-flame rounded-2xl p-5 text-center transition-all hover:shadow-soft group">
+              <div class="text-4xl mb-2 group-hover:scale-110 transition-transform">🥤</div>
+              <div class="font-extrabold text-sm">المشروبات</div>
+              <div class="text-xs text-muted mt-0.5">منعشة وباردة</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="inline-block bg-flame/10 text-flame text-xs font-extrabold px-3 py-1 rounded-full mb-1.5">مختاراتنا لك</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-charcoal">الأكثر طلباً</h2>
+            </div>
+            <button onclick="switchView('menu')" class="text-flame font-bold text-sm hover:underline">عرض المنيو الكامل ←</button>
+          </div>
+          <div id="home-featured" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MENU VIEW -->
+    <section id="view-menu" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-3xl font-black text-charcoal">قائمة الطعام <span class="text-flame">Menu</span></h1>
+            <p class="text-muted text-sm mt-1">اختر وجبتك وخصّص الإضافات أو حذف المكونات بسهولة</p>
+          </div>
+          <input id="menu-search" type="text" placeholder="ابحث عن شاورما، كباب، كريسبي..." oninput="renderMenuGrid()" class="w-full md:w-72 bg-cream border border-orange-100 focus:border-flame rounded-2xl py-2.5 px-4 text-sm font-semibold outline-none" />
+        </div>
+        <div id="menu-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-4"></div>
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 3. BOXES VIEW -->
+    <section id="view-boxes" class="view-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-gradient-to-l from-charcoal to-[#421512] text-white rounded-3xl p-7 sm:p-10 mb-8">
+          <h1 class="text-3xl sm:text-4xl font-black">بوكسات <span class="text-yellow-300">OK Orient Kebab</span></h1>
+          <p class="text-white/80 text-sm sm:text-base mt-2">بوكسات مشبعة لشخصين أو 4 أشخاص، جاهزة للتوصيل الساخن أو الاستلام المجاني.</p>
+        </div>
+        <div id="boxes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 4. CHECKOUT VIEW -->
+    <section id="view-checkout" class="view-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="checkout-empty" class="hidden bg-cream border border-orange-100 rounded-3xl p-12 text-center">
+          <div class="text-6xl mb-3">🛒</div>
+          <h2 class="text-2xl font-black text-charcoal">سلتك فارغة حالياً</h2>
+          <button onclick="switchView('menu')" class="mt-5 bg-flame text-white px-7 py-3 rounded-2xl font-bold text-sm shadow-flame">تصفح المنيو</button>
+        </div>
+
+        <div id="checkout-content" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-cream rounded-3xl p-5 border border-orange-100">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-extrabold text-lg">ملخص سلتك</h2>
+                <button onclick="clearCart()" class="text-xs font-bold text-flame hover:underline">تفريغ السلة</button>
+              </div>
+              <div id="checkout-items" class="space-y-3 max-h-[420px] overflow-y-auto pl-1"></div>
+              <div class="border-t border-orange-200 mt-5 pt-4 space-y-2 text-sm font-bold">
+                <div class="flex justify-between text-muted"><span>المجموع الفرعي</span><span id="summary-subtotal">0 دج</span></div>
+                <div class="flex justify-between text-muted"><span>رسوم التوصيل (<span id="summary-zone-label">أولاد فايت</span>)</span><span id="summary-delivery">0 دج</span></div>
+                <div class="flex justify-between text-muted"><span>طريقة الاستلام</span><span id="summary-mode">توصيل إلى المنزل</span></div>
+                <div class="flex justify-between text-xl font-black text-charcoal pt-2 border-t border-orange-200"><span>الإجمالي</span><span class="text-flame font-brand" id="summary-total">0 دج</span></div>
+              </div>
+            </div>
+          </div>
+
+          <form id="order-form" onsubmit="handleOrderSubmit(event)" class="lg:col-span-7 space-y-5">
+            <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-card">
+              <h2 class="font-extrabold text-base mb-3">1. طريقة الاستلام</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="fulfillment" value="delivery" checked onchange="toggleAddressField()" class="peer sr-only" />
+                  <div class="peer-checked:bg-flame peer-checked:text-white peer-checked:border-flame border-2 border-gray-200 rounded-2xl p-4 text-center font-bold text-sm transition-all">🛵 توصيل إلى المنزل</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="fulfillment" value="pickup" onchange="toggleAddressField()" class="peer sr-only" />
+                  <div class="peer-checked:bg-flame peer-checked:text-white peer-checked:border-flame border-2 border-gray-200 rounded-2xl p-4 text-center font-bold text-sm transition-all">🏪 استلام من المطعم (مجاني)</div>
+                </label>
+              </div>
+              <div id="delivery-zone-wrapper" class="mt-4">
+                <label class="block text-xs font-bold text-muted mb-1.5">الولاية / المنطقة</label>
+                <select id="delivery-zone" onchange="updateCheckoutTotals()" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-3 text-sm font-bold outline-none"></select>
+              </div>
+            </div>
+
+            <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-card space-y-4">
+              <h2 class="font-extrabold text-base">2. معلومات الزبون</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input id="cust-name" type="text" required placeholder="الاسم الكامل *" class="bg-cream border border-orange-100 rounded-xl px-4 py-3 text-sm font-semibold outline-none" />
+                <input id="cust-phone" type="tel" required placeholder="رقم الهاتف *" dir="ltr" class="bg-cream border border-orange-100 rounded-xl px-4 py-3 text-sm font-semibold outline-none" />
+              </div>
+              <div id="address-wrapper">
+                <input id="cust-address" type="text" required placeholder="عنوان التوصيل *" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-3 text-sm font-semibold outline-none" />
+              </div>
+              <textarea id="cust-notes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-3 text-sm font-semibold outline-none resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button type="submit" class="flex-1 bg-gradient-to-l from-green-600 to-green-500 text-white font-black text-base py-4 px-6 rounded-2xl shadow-lg">إرسال الطلب عبر واتساب 💬</button>
+              <button type="button" onclick="callFallbackPhone()" class="bg-charcoal text-white font-extrabold text-sm py-4 px-6 rounded-2xl">اتصال مباشر 📞</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TRACKING VIEW -->
+    <section id="view-tracking" class="view-section">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="tracking-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-charcoal text-white/80 py-8 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="font-brand font-black text-white text-lg">OK <span class="text-crispy">Orient Kebab</span></div>
+      <div class="text-xs text-white/70 flex items-center gap-3">
+        <button onclick="callFallbackPhone()" class="hover:text-crispy font-bold" dir="ltr">📞 <span id="footer-phone">0660 85 00 81</span></button>
+        <span>·</span>
+        <a href="./admin.html" class="text-white/50 hover:text-white">إدارة</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CUSTOMIZATION MODAL -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl modal-pop">
+      <div class="relative h-44 shrink-0 bg-cream">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+        <button onclick="closeModal()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white text-charcoal font-black">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="modal-title" class="text-xl font-black text-charcoal"></h2>
+            <p id="modal-desc" class="text-xs text-muted mt-1"></p>
+          </div>
+          <div id="modal-base-price" class="font-brand font-black text-lg text-flame"></div>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-sm mb-2.5">إضافات</h3>
+          <div id="modal-extras" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-sm mb-2.5">حذف مكونات</h3>
+          <div id="modal-removals" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-gray-100 bg-white flex items-center gap-3">
+        <div class="flex items-center bg-cream rounded-xl p-1">
+          <button onclick="changeModalQty(-1)" class="w-9 h-9 rounded-lg bg-white font-black">-</button>
+          <span id="modal-qty" class="w-9 text-center font-brand font-black">1</span>
+          <button onclick="changeModalQty(1)" class="w-9 h-9 rounded-lg bg-white font-black">+</button>
+        </div>
+        <button onclick="addCustomizedToCart()" class="flex-1 bg-gradient-to-l from-flame to-crispy text-white py-3 rounded-xl font-black text-sm">
+          أضف للسلة — <span id="modal-total" class="font-brand">0 دج</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_WA = '213660850081';
+    const DEFAULT_TEL = '0660850081';
+    const STORAGE_KEYS = {
+      cart: 'ok_orient_cart_v1',
+      lastOrder: 'ok_orient_last_order_v1',
+      orders: 'ok_orient_orders_v1',
+      menu: 'ok_orient_menu_v2',
+      zones: 'ok_orient_zones_v2',
+      settings: 'ok_orient_settings_v2'
+    };
+
+    const TRACKING_STEPS = [
+      { step: 1, title: 'تم الإرسال', desc: 'وصل طلبك إلى المطعم' },
+      { step: 2, title: 'قيد التحضير', desc: 'المطبخ يجهّز وجبتك الآن' },
+      { step: 3, title: 'في الطريق', desc: 'الموزع متجه نحو عنوانك' },
+      { step: 4, title: 'تم التوصيل', desc: 'وصل الطلب بالصحة والهناء' }
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', name: 'الكل', icon: '🍽️' },
+      { id: 'sandwiches', name: 'الساندويتشات', icon: '🌯' },
+      { id: 'plates', name: 'الأطباق', icon: '🍖' },
+      { id: 'drinks', name: 'المشروبات', icon: '🥤' }
+    ];
+
+    const EXTRAS = [
+      { id: 'toum', name: 'ثومية إضافية', price: 50 },
+      { id: 'fries', name: 'بطاطا إضافية', price: 100 },
+      { id: 'cheese', name: 'جبن إضافي', price: 100 },
+      { id: 'spicy', name: 'صلصة حارة', price: 0 }
+    ];
+    const REMOVALS = ['بدون بصل', 'بدون حار', 'بدون طماطم', 'بدون كولسلو'];
+
+    const DEFAULT_MENU_ITEMS = [
+      { id: 's1', cat: 'sandwiches', name: 'ساندويتش شاورما دجاج', price: 350, featured: true, available: true, desc: 'شاورما دجاج متبلة، بطاطا، كولسلو وصلصة ثومية.', img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80' },
+      { id: 's2', cat: 'sandwiches', name: 'ساندويتش كريسبي', price: 400, featured: true, available: true, desc: 'دجاج مقرمش ذهبي، بطاطا، كولسلو وصلصة خاصة.', img: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=800&q=80' },
+      { id: 's3', cat: 'sandwiches', name: 'ساندويتش كباب لحم', price: 450, featured: false, available: true, desc: 'كباب لحم مشوي، بطاطا، سلطة وصلصة بيضاء.', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80' },
+      { id: 's4', cat: 'sandwiches', name: 'ساندويتش شيش طاووق', price: 400, featured: false, available: true, desc: 'قطع طاووق مشوية مع ثومية وبطاطا مقلية.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: 's5', cat: 'sandwiches', name: 'ساندويتش فلافل', price: 250, featured: false, available: true, desc: 'فلافل مقرمشة، خضار طازجة، طحينة وبطاطا.', img: 'https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p1', cat: 'plates', name: 'شاورما عربي دجاج', price: 700, featured: false, available: true, desc: 'رولات شاورما مقطعة مع بطاطا، ثومية ومخللات.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p2', cat: 'plates', name: 'شاورما عربي لحم', price: 900, featured: false, available: true, desc: 'رولات شاورما لحم مقطعة مع بطاطا وصلصات.', img: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p3', cat: 'plates', name: 'أجنحة دجاج مشوية', price: 800, featured: false, available: true, desc: 'أجنحة متبلة ومشوية على الفحم مع بطاطا وصلصة.', img: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p4', cat: 'plates', name: 'صحن كباب دجاج', price: 1200, featured: false, available: true, desc: 'أسياخ كباب دجاج مشوية مع أرز أو بطاطا وسلطة.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p5', cat: 'plates', name: 'صحن كباب لحم', price: 1400, featured: false, available: true, desc: '4 أسياخ كباب لحم مشوية مع بطاطا وسلطة وصلصة.', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b1', cat: 'boxes', name: 'بوكس أجنحة لشخصين', price: 1600, featured: false, available: true, desc: 'أجنحة دجاج، أرز، بطاطا، كولسلو وصلصات متنوعة.', img: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b2', cat: 'boxes', name: 'بوكس كريسبي لشخصين', price: 1800, featured: false, available: true, desc: 'قطع كريسبي مقرمشة، أرز، بطاطا، سلطة وصلصات.', img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b3', cat: 'boxes', name: 'بوكس شاورما لشخصين', price: 1800, featured: false, available: true, desc: 'تشكيلة شاورما عربي مع بطاطا، مخللات وثومية.', img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b4', cat: 'boxes', name: 'بوكس مشاوي لشخصين', price: 1800, featured: true, available: true, desc: 'مشاوي مشكلة (كباب، طاووق، أجنحة) مع أرز وبطاطا.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b5', cat: 'boxes', name: 'بوكس فروج مشوي لـ 4 أشخاص', price: 2500, featured: true, available: true, desc: 'فروج كامل مشوي مع أرز، بطاطا، كولسلو وصلصات.', img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80' },
+      { id: 'd1', cat: 'drinks', name: 'ماء معدني', price: 50, featured: false, available: true, desc: 'قارورة ماء معدني باردة.', img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80' },
+      { id: 'd2', cat: 'drinks', name: 'مشروب غازي (حمود / كوكا / فانتا)', price: 100, featured: false, available: true, desc: 'علبة مشروب غازي باردة.', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    const DEFAULT_ZONES = [
+      { id: 'ouled_fayet', name: 'أولاد فايت', fee: 200 },
+      { id: 'algiers_west', name: 'دالي إبراهيم / الشراقة / بوشاوي', fee: 350 },
+      { id: 'algiers_all', name: 'باقي بلديات الجزائر العاصمة', fee: 500 },
+      { id: 'blida', name: 'البليدة', fee: 800 },
+      { id: 'tipaza', name: 'تيبازة', fee: 900 },
+      { id: 'boumerdes', name: 'بومرداس', fee: 900 }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback) && Array.isArray(parsed) && parsed.length === 0) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+        return parsed;
+      } catch (_) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    let menuItems = loadJSON(STORAGE_KEYS.menu, DEFAULT_MENU_ITEMS);
+    let deliveryZones = loadJSON(STORAGE_KEYS.zones, DEFAULT_ZONES);
+    let adminSettings = loadJSON(STORAGE_KEYS.settings, { whatsapp: DEFAULT_WA, phone: DEFAULT_TEL });
+    let selectedMenuCat = 'all';
+    let cart = loadJSON(STORAGE_KEYS.cart, []);
+    let modalItem = null, modalExtras = new Set(), modalRemovals = new Set(), modalQty = 1;
+
+    function callFallbackPhone() {
+      window.location.href = 'tel:' + String(adminSettings.phone || DEFAULT_TEL).replace(/[^\d+]/g, '');
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewId)?.classList.add('active');
+      if (viewId === 'home') renderHome();
+      if (viewId === 'menu') renderMenuGrid();
+      if (viewId === 'boxes') renderBoxesGrid();
+      if (viewId === 'checkout') renderCheckout();
+      if (viewId === 'tracking') renderTracking();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToMenuCat(cat) { selectedMenuCat = cat; switchView('menu'); }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-charcoal text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold';
+      el.textContent = '✅ ' + msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function itemCardHTML(item) {
+      return `
+        <div class="bg-white rounded-3xl overflow-hidden border border-orange-100 shadow-card flex flex-col">
+          <div class="relative h-44 bg-cream">
+            <img src="${item.img}" alt="${item.name}" onerror="this.src='https://placehold.co/600x400/fff8f3/d92b2b?text=OK+Orient+Kebab'" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="font-black text-base text-charcoal">${item.name}</h3>
+            <p class="text-xs text-muted mt-1 flex-1">${item.desc || ''}</p>
+            <div class="flex items-center justify-between pt-3 mt-3 border-t border-orange-50">
+              <div class="font-brand font-black text-lg text-flame">${item.price} دج</div>
+              <button onclick="openModal('${item.id}')" class="bg-cream hover:bg-flame hover:text-white text-charcoal px-3.5 py-2 rounded-xl font-extrabold text-xs">+ أضف وخصّص</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const featured = menuItems.filter(i => i.featured);
+      document.getElementById('home-featured').innerHTML = (featured.length ? featured : menuItems.slice(0, 4)).map(itemCardHTML).join('');
+    }
+
+    function renderMenuGrid() {
+      document.getElementById('menu-pills').innerHTML = CATEGORIES.map(c => `<button onclick="selectedMenuCat='${c.id}'; renderMenuGrid();" class="px-4 py-2 rounded-2xl text-sm font-bold whitespace-nowrap ${selectedMenuCat === c.id ? 'bg-flame text-white' : 'bg-cream text-charcoal border border-orange-100'}">${c.icon} ${c.name}</button>`).join('');
+      const q = (document.getElementById('menu-search')?.value || '').trim().toLowerCase();
+      const list = menuItems.filter(i => i.cat !== 'boxes' && (selectedMenuCat === 'all' || i.cat === selectedMenuCat) && (!q || i.name.toLowerCase().includes(q)));
+      document.getElementById('menu-grid').innerHTML = list.map(itemCardHTML).join('');
+    }
+
+    function renderBoxesGrid() {
+      document.getElementById('boxes-grid').innerHTML = menuItems.filter(i => i.cat === 'boxes').map(itemCardHTML).join('');
+    }
+
+    function openModal(id) {
+      modalItem = menuItems.find(i => i.id === id);
+      if (!modalItem) return;
+      modalExtras = new Set(); modalRemovals = new Set(); modalQty = 1;
+      document.getElementById('modal-img').src = modalItem.img;
+      document.getElementById('modal-title').textContent = modalItem.name;
+      document.getElementById('modal-desc').textContent = modalItem.desc || '';
+      document.getElementById('modal-base-price').textContent = modalItem.price + ' دج';
+      document.getElementById('modal-qty').textContent = '1';
+      renderModalChoices();
+      const m = document.getElementById('custom-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderModalChoices() {
+      document.getElementById('modal-extras').innerHTML = EXTRAS.map(e => `<button type="button" onclick="modalExtras.has('${e.id}')?modalExtras.delete('${e.id}'):modalExtras.add('${e.id}');renderModalChoices()" class="p-2.5 rounded-xl border-2 text-xs font-bold flex justify-between ${modalExtras.has(e.id) ? 'border-crispy bg-orange-50' : 'border-gray-200'}"><span>${e.name}</span><span>${e.price ? '+' + e.price + ' دج' : 'مجاني'}</span></button>`).join('');
+      document.getElementById('modal-removals').innerHTML = REMOVALS.map(r => `<button type="button" onclick="modalRemovals.has('${r}')?modalRemovals.delete('${r}'):modalRemovals.add('${r}');renderModalChoices()" class="px-3 py-1.5 rounded-full text-xs font-bold border ${modalRemovals.has(r) ? 'bg-charcoal text-white' : 'bg-cream'}">${r}</button>`).join('');
+      let sum = modalItem.price;
+      modalExtras.forEach(id => { const f = EXTRAS.find(x => x.id === id); if (f) sum += f.price; });
+      document.getElementById('modal-total').textContent = (sum * modalQty) + ' دج';
+    }
+
+    function changeModalQty(d) { modalQty = Math.max(1, modalQty + d); document.getElementById('modal-qty').textContent = modalQty; renderModalChoices(); }
+
+    function addCustomizedToCart() {
+      let unitPrice = modalItem.price;
+      modalExtras.forEach(id => { const f = EXTRAS.find(x => x.id === id); if (f) unitPrice += f.price; });
+      cart.push({ uid: Date.now() + Math.random().toString(16).slice(2, 6), name: modalItem.name, img: modalItem.img, extras: Array.from(modalExtras).map(id => EXTRAS.find(e => e.id === id)?.name).filter(Boolean), removals: Array.from(modalRemovals), unitPrice, qty: modalQty });
+      saveCart(); closeModal(); showToast('تمت الإضافة للسلة');
+    }
+
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      document.getElementById('header-cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('header-cart-total').textContent = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0) + ' دج';
+    }
+
+    function clearCart() { cart = []; saveCart(); renderCheckout(); }
+
+    function populateZoneSelect() {
+      const sel = document.getElementById('delivery-zone');
+      if (sel) sel.innerHTML = deliveryZones.map(z => `<option value="${z.id}">${z.name} — ${z.fee} دج</option>`).join('');
+    }
+
+    function toggleAddressField() {
+      const mode = document.querySelector('input[name="fulfillment"]:checked')?.value || 'delivery';
+      document.getElementById('address-wrapper').style.display = mode === 'pickup' ? 'none' : 'block';
+      document.getElementById('delivery-zone-wrapper').style.display = mode === 'pickup' ? 'none' : 'block';
+      document.getElementById('cust-address').required = mode !== 'pickup';
+      updateCheckoutTotals();
+    }
+
+    function updateCheckoutTotals() {
+      const mode = document.querySelector('input[name="fulfillment"]:checked')?.value || 'delivery';
+      const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const zone = deliveryZones.find(z => z.id === document.getElementById('delivery-zone')?.value) || deliveryZones[0];
+      const fee = mode === 'pickup' ? 0 : Number(zone?.fee || 0);
+      document.getElementById('summary-subtotal').textContent = subtotal + ' دج';
+      document.getElementById('summary-zone-label').textContent = mode === 'pickup' ? 'مجاني' : (zone?.name || '');
+      document.getElementById('summary-delivery').textContent = fee + ' دج';
+      document.getElementById('summary-mode').textContent = mode === 'pickup' ? 'استلام من المطعم' : 'توصيل';
+      document.getElementById('summary-total').textContent = (subtotal + fee) + ' دج';
+    }
+
+    function renderCheckout() {
+      populateZoneSelect();
+      const empty = document.getElementById('checkout-empty');
+      const content = document.getElementById('checkout-content');
+      if (!cart.length) { empty.classList.remove('hidden'); content.classList.add('hidden'); return; }
+      empty.classList.add('hidden'); content.classList.remove('hidden');
+      document.getElementById('checkout-items').innerHTML = cart.map(i => `<div class="bg-white rounded-2xl p-3 flex justify-between border border-orange-100"><div><div class="font-bold text-sm">${i.qty}x ${i.name}</div><div class="text-xs text-flame font-bold">${i.unitPrice * i.qty} دج</div></div></div>`).join('');
+      toggleAddressField();
+    }
+
+    function handleOrderSubmit(e) {
+      e.preventDefault();
+      if (!cart.length) return;
+      const mode = document.querySelector('input[name="fulfillment"]:checked').value;
+      const zone = deliveryZones.find(z => z.id === document.getElementById('delivery-zone')?.value) || deliveryZones[0];
+      const fee = mode === 'pickup' ? 0 : Number(zone?.fee || 0);
+      const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const total = subtotal + fee;
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const address = mode === 'pickup' ? 'استلام من المطعم' : `${zone.name} — ${document.getElementById('cust-address').value.trim()}`;
+      const itemsLines = cart.map(i => `• ${i.qty}x ${i.name} (${i.unitPrice * i.qty} دج)`).join('\n');
+      const orderId = 'OK-' + Math.floor(1000 + Math.random() * 9000);
+      const msg = `🔥 طلب جديد - OK Orient Kebab\n🧾 رقم الطلب: #${orderId}\n👤 ${name}\n📞 ${phone}\n📍 ${address}\n${itemsLines}\n💰 الإجمالي: ${total} دج`;
+      const orderRecord = { id: orderId, date: new Date().toLocaleString('ar-DZ'), name, phone, address, total, step: 1 };
+      localStorage.setItem(STORAGE_KEYS.lastOrder, JSON.stringify(orderRecord));
+      const orders = loadJSON(STORAGE_KEYS.orders, []);
+      orders.unshift(orderRecord);
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders.slice(0, 50)));
+      window.open(`https://wa.me/${adminSettings.whatsapp || DEFAULT_WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      switchView('tracking');
+    }
+
+    function getOrderStepFromAdmin(orderId) {
+      const orders = loadJSON(STORAGE_KEYS.orders, []);
+      const found = orders.find(o => o.id === orderId);
+      if (found && Number(found.step)) return Number(found.step);
+      const last = loadJSON(STORAGE_KEYS.lastOrder, null);
+      return Number(last?.step || 1);
+    }
+
+    function askOrderStatusWhatsApp(orderId) {
+      const msg = `مرحباً OK Orient Kebab، أود الاستفسار عن حالة طلبي رقم #${orderId} (هل تجهّز أو في الطريق؟).`;
+      window.open(`https://wa.me/${adminSettings.whatsapp || DEFAULT_WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderTracking() {
+      const raw = localStorage.getItem(STORAGE_KEYS.lastOrder);
+      const box = document.getElementById('tracking-box');
+      if (!raw) {
+        box.innerHTML = '<div class="bg-cream border border-orange-100 p-10 rounded-3xl text-center space-y-3"><div class="text-5xl">📦</div><div class="font-black text-lg">لا يوجد طلب مسجل بعد.</div><button onclick="switchView(\'menu\')" class="bg-flame text-white px-6 py-2.5 rounded-2xl text-sm font-bold">اطلب الآن</button></div>';
+        return;
+      }
+      const o = JSON.parse(raw);
+      const currentStep = getOrderStepFromAdmin(o.id);
+      const activeObj = TRACKING_STEPS.find(s => s.step === currentStep) || TRACKING_STEPS[0];
+
+      const stepsHTML = TRACKING_STEPS.map(s => {
+        const done = s.step <= currentStep;
+        return `
+          <div class="rounded-2xl border p-3.5 transition-all ${done ? 'bg-orange-50 border-flame text-charcoal' : 'bg-cream border-orange-100 text-muted'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-black ${done ? 'text-flame' : 'text-muted'}">المرحلة ${s.step}</span>
+              <span class="text-xs font-black">${done ? '✓' : '•'}</span>
+            </div>
+            <div class="font-black text-sm">${s.title}</div>
+            <div class="text-[11px] text-muted mt-0.5">${s.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-card space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-orange-100 pb-4">
+            <div>
+              <div class="text-xs font-bold text-muted">آخر طلب مسجل في هذا المتصفح</div>
+              <div class="font-black text-2xl text-flame mt-0.5">#${o.id}</div>
+              <div class="text-xs text-muted mt-1">${o.date || ''} · ${o.name} · ${o.address}</div>
+            </div>
+            <div class="text-left">
+              <span class="inline-block bg-flame/10 text-flame px-3.5 py-1.5 rounded-full text-xs font-black">${activeObj.title}</span>
+              <div class="font-brand font-black text-lg text-charcoal mt-1">${o.total} دج</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${stepsHTML}</div>
+
+          <div class="bg-cream border border-orange-100 rounded-2xl p-4 text-xs font-bold text-muted">
+            تحديث حالة الطلب يتم من طرف إدارة المطعم فقط (للقراءة فقط).
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="askOrderStatusWhatsApp('${o.id}')" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-black text-sm py-3.5 px-5 rounded-2xl">اسأل المطعم عبر واتساب (تجهّز؟ وصل؟) 💬</button>
+            <button onclick="callFallbackPhone()" class="bg-charcoal text-white font-extrabold text-sm py-3.5 px-5 rounded-2xl">اتصال مباشر 📞</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footer-phone').textContent = adminSettings.phone || DEFAULT_TEL;
+      populateZoneSelect();
+      renderHome();
+      saveCart();
+      switchView('home');
+    });
+  </script>
+</body>
+</html>
